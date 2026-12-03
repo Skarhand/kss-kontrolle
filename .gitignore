@@ -1,0 +1,13 @@
+# Daten, Geheimnisse und Einstellungen des eigenen Servers
+.env
+data/
+backup/
+kss.db
+kss.db-*
+docker-compose.override.yml
+privat/
+sonstiges/
+
+# Python
+__pycache__/
+*.pyc

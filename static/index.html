@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="de" data-version="__VERSION__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KSS-Messung</title>
+  <meta name="application-name" content="KSS-Messung">
+  <meta name="theme-color" content="#164194">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KSS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" type="image/svg+xml" href="/icons/kss-mark.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=__VERSION__">
+</head>
+<body>
+<!-- ============ Anmeldung ============ -->
+<section id="login-screen" class="login-screen" hidden>
+  <div class="login-box">
+    <div class="brand login-brand">
+    <svg class="marke" viewBox="0 0 100 100" aria-hidden="true">
+      <path class="marke-tropfen" d="M50 5 C50 5 17 44 17 64 A33 33 0 0 0 83 64 C83 44 50 5 50 5 Z"/>
+      <g class="marke-uhr"><path d="M29 70 A21 21 0 0 1 71 70"/><path d="M50 70 L61 52"/></g>
+      <g class="marke-punkte"><circle cx="50" cy="70" r="5"/><circle cx="33" cy="56" r="2.2"/><circle cx="50" cy="48" r="2.2"/><circle cx="67" cy="56" r="2.2"/></g>
+    </svg>
+      <span class="wortmarke"><b>KSS</b><small>Kühlschmierstoff Kontrolle</small></span>
+    </div>
+
+    <form id="form-login" data-login="login" novalidate>
+      <h1>Anmelden</h1>
+      <label>Benutzername <input name="username" autocomplete="username" autocapitalize="off" required></label>
+      <label>Passwort <input name="passwort" type="password" autocomplete="current-password"></label>
+      <p class="muted small">Erste Anmeldung? Passwortfeld leer lassen, dann wird ein Passwort festgelegt.</p>
+      <div class="form-error" role="alert" hidden></div>
+      <button type="submit" class="primary wide">Anmelden</button>
+      <button type="button" class="link" data-zu="vergessen">Passwort vergessen?</button>
+    </form>
+
+    <form id="form-erst" data-login="erst" novalidate hidden>
+      <h1>Passwort festlegen</h1>
+      <p>Willkommen, <b data-feld="username"></b>! Lege jetzt dein Passwort fest (mindestens 10 Zeichen).</p>
+      <input type="hidden" name="username">
+      <label>Neues Passwort <input name="passwort" type="password" autocomplete="new-password" minlength="10" required></label>
+      <label>Passwort wiederholen <input name="passwort2" type="password" autocomplete="new-password" required></label>
+      <label>E-Mail <small>(für „Passwort vergessen“)</small>
+        <input name="email" type="email" autocomplete="email"></label>
+      <div class="form-error" role="alert" hidden></div>
+      <button type="submit" class="primary wide">Passwort speichern und anmelden</button>
+      <button type="button" class="link" data-zu="login">Zurück</button>
+    </form>
+
+    <form id="form-vergessen" data-login="vergessen" novalidate hidden>
+      <h1>Passwort vergessen</h1>
+      <p>Gib deinen Benutzernamen oder deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du ein neues Passwort
+        festlegen kannst.</p>
+      <label>Benutzername oder E-Mail <input name="kennung" autocomplete="username" autocapitalize="off" required></label>
+      <div class="form-error" role="alert" hidden></div>
+      <div class="banner ok" data-erfolg hidden>Falls ein Konto mit E-Mail-Adresse dazu existiert, ist eine Mail unterwegs.
+        Bitte auch im Spam-Ordner nachsehen. Der Link ist 60 Minuten gültig.</div>
+      <button type="submit" class="primary wide">Link anfordern</button>
+      <button type="button" class="link" data-zu="login">Zurück zur Anmeldung</button>
+    </form>
+
+    <form id="form-code" data-login="code" novalidate hidden>
+      <h1>Bestätigungscode</h1>
+      <p class="muted small">Gib den 6-stelligen Code aus deiner Authenticator-App ein – oder einen Notfall-Code.</p>
+      <input type="hidden" name="token">
+      <label>Code <input name="code" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" required></label>
+      <div class="form-error" role="alert" hidden></div>
+      <button type="submit" class="primary wide">Anmelden</button>
+      <button type="button" class="link" data-zu="login">Zurück zur Anmeldung</button>
+    </form>
+
+    <form id="form-reset" data-login="reset" novalidate hidden>
+      <h1>Neues Passwort</h1>
+      <input type="hidden" name="token">
+      <label>Neues Passwort <input name="passwort" type="password" autocomplete="new-password" minlength="10" required></label>
+      <label>Passwort wiederholen <input name="passwort2" type="password" autocomplete="new-password" required></label>
+      <div class="form-error" role="alert" hidden></div>
+      <button type="submit" class="primary wide">Passwort speichern und anmelden</button>
+      <button type="button" class="link" data-zu="login">Zurück zur Anmeldung</button>
+    </form>
+    <p class="version muted small">Version __VERSION__</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header class="topbar">
+  <div class="brand">
+    <svg class="marke" viewBox="0 0 100 100" aria-hidden="true">
+      <path class="marke-tropfen" d="M50 5 C50 5 17 44 17 64 A33 33 0 0 0 83 64 C83 44 50 5 50 5 Z"/>
+      <g class="marke-uhr"><path d="M29 70 A21 21 0 0 1 71 70"/><path d="M50 70 L61 52"/></g>
+      <g class="marke-punkte"><circle cx="50" cy="70" r="5"/><circle cx="33" cy="56" r="2.2"/><circle cx="50" cy="48" r="2.2"/><circle cx="67" cy="56" r="2.2"/></g>
+    </svg>
+    KSS-Messung
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="messung" aria-selected="true">Neue Messung</button>
+    <button role="tab" data-view="routine" data-nur-routine>Routine</button>
+    <button role="tab" data-view="verlauf">Messungen</button>
+    <button role="tab" data-view="admin" data-nur-admin>Admin</button>
+  </nav>
+  <div class="usermenu">
+    <button class="user-chip" id="user-chip" aria-haspopup="true" aria-expanded="false"></button>
+    <div class="user-popup" id="user-popup" hidden>
+      <button id="btn-pw-aendern">Passwort ändern</button>
+      <button id="btn-2fa">Zwei-Faktor-Anmeldung</button>
+      <button id="btn-feedback">Fehler melden / Vorschlag</button>
+      <button id="btn-logout">Abmelden</button>
+      <div class="version muted small">Version __VERSION__</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Neue Messung ============ -->
+  <section id="view-messung" class="view">
+    <form id="form-messung" class="card" novalidate>
+      <h1>Neue Messung</h1>
+      <div class="rundgang-banner" id="rundgang-banner" hidden>
+        <span id="rundgang-banner-text"></span>
+        <button type="button" class="ghost small" id="btn-rundgang-verlassen">Zurück zum Rundgang</button>
+      </div>
+
+      <div class="grid">
+        <label class="span2">Maschine
+          <select name="maschine_id" required></select>
+        </label>
+        <div class="machine-info span2" id="maschine-info" hidden></div>
+
+        <label>Ausführende Fachkraft
+          <select name="fachkraft" required></select>
+        </label>
+        <label>Datum der Messung
+          <input type="date" name="datum" required>
+        </label>
+
+        <fieldset class="span2" id="grund-feld">
+          <legend>Grund der Messung</legend>
+          <div class="segmented" id="gruende"></div>
+        </fieldset>
+      </div>
+
+      <h2>Messwerte</h2>
+      <div class="grid">
+        <fieldset class="span2" id="messmittel-feld" hidden>
+          <legend>Verwendete Messmittel <small>(wird auf diesem Gerät für die nächste Messung gemerkt)</small></legend>
+          <div class="segmented messmittel-liste" id="messmittel-auswahl"></div>
+          <span class="hint warn-text" id="messmittel-hinweis"></span>
+        </fieldset>
+
+        <label>Konzentration gemessen <small>(Refraktometer, °Brix)</small>
+          <input type="text" inputmode="decimal" name="brix" required autocomplete="off">
+        </label>
+        <div class="computed" aria-live="polite">
+          <span class="computed-label">Konzentration errechnet</span>
+          <span class="computed-value" id="konz-errechnet">–</span>
+          <span class="computed-formula" id="konz-formel"></span>
+        </div>
+
+        <label>Nitrit <small>(mg/l)</small>
+          <input type="text" inputmode="decimal" name="nitrit" autocomplete="off">
+          <span class="hint" data-hint="nitrit"></span>
+        </label>
+        <label>pH-Wert
+          <input type="text" inputmode="decimal" name="ph" autocomplete="off">
+          <span class="hint" data-hint="ph"></span>
+        </label>
+
+        <label>Wasserhärte <small>(°dH)</small>
+          <input type="text" inputmode="decimal" name="wasserhaerte" autocomplete="off">
+        </label>
+
+        <fieldset>
+          <legend>Optische Kontrolle</legend>
+          <div class="stars" id="stars" role="radiogroup" aria-label="Optische Kontrolle 0 bis 5 Sterne"></div>
+          <span class="hint" id="stars-text">Bitte bewerten</span>
+        </fieldset>
+
+        <fieldset class="span2">
+          <legend>Sichtprüfung <small>(wahrnehmbare Veränderungen – nichts angehakt = unauffällig)</small></legend>
+          <div class="segmented sicht-liste" id="sicht"></div>
+        </fieldset>
+
+        <div class="span2 ansetzwasser" id="ansetzwasser" hidden>
+          <label>Nitrit im Ansetzwasser <small>(mg/l, optional)</small>
+            <input type="text" inputmode="decimal" name="wasser_nitrit" autocomplete="off">
+          </label>
+        </div>
+
+        <label>Zusatz zugegeben?
+          <select name="zusatz_id" id="zusatz-auswahl"><option value="">Kein Zusatz</option></select>
+        </label>
+        <label id="zusatz-menge-feld" hidden>Menge <small id="zusatz-einheit"></small>
+          <input name="zusatz_menge" inputmode="decimal" autocomplete="off" placeholder="z. B. 2,5">
+        </label>
+
+        <div class="span2 feld">
+          <span class="feld-label">Standardbemerkungen <small>(mehrere möglich)</small></span>
+          <button type="button" class="ghost auswahl-knopf" id="btn-bemerkungen" aria-haspopup="dialog">
+            <span id="bemerkungen-status">Auswählen …</span><span aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <label class="span2">Bemerkung <small>(optional, frei ergänzbar)</small>
+          <textarea name="bemerkung" rows="2"></textarea>
+        </label>
+      </div>
+
+      <div class="form-error" id="messung-fehler" role="alert" hidden></div>
+      <div class="actions">
+        <button type="submit" class="primary">Messung speichern</button>
+        <button type="button" class="ghost" id="btn-reset">Zurücksetzen</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ Routine-Rundgang ============ -->
+  <section id="view-routine" class="view" hidden>
+    <div class="card">
+      <div class="card-head"><h1>Wöchentlicher Routine-Rundgang</h1></div>
+      <div id="rundgang-inhalt" class="muted small">Wird geladen …</div>
+    </div>
+  </section>
+
+  <!-- ============ Messungen ============ -->
+  <section id="view-verlauf" class="view" hidden>
+    <div class="card pruefstatus-karte" data-nur-berichte>
+      <h2>Prüfstatus</h2>
+      <div id="pruefstatus-inhalt" class="muted small">Wird geladen …</div>
+    </div>
+
+    <div class="card berichte-karte" data-nur-berichte>
+      <h2>Berichte</h2>
+      <p class="muted small">Kühlschmiermittel-Dokumentation für ein ganzes Jahr oder einen beliebigen Zeitraum,
+        für alle Maschinen (mit Übersichtsblatt) oder eine einzelne.</p>
+      <form id="form-berichte" class="grid" novalidate>
+        <fieldset class="span2">
+          <legend>Zeitraum</legend>
+          <div class="bericht-zeitraum">
+            <label class="check"><input type="radio" name="art" value="jahr" checked> Jahr</label>
+            <select name="jahr" aria-label="Jahr"></select>
+          </div>
+          <div class="bericht-zeitraum">
+            <label class="check"><input type="radio" name="art" value="zeitraum"> von</label>
+            <input type="date" name="von" aria-label="von">
+            <span>bis</span>
+            <input type="date" name="bis" aria-label="bis">
+          </div>
+        </fieldset>
+        <label>Maschinen
+          <select name="maschine_id"><option value="">Alle Maschinen (mit Übersicht)</option></select>
+        </label>
+        <fieldset>
+          <legend>Format</legend>
+          <div class="bericht-zeitraum">
+            <label class="check"><input type="radio" name="format" value="xlsx" checked> Excel</label>
+            <label class="check"><input type="radio" name="format" value="pdf"> PDF</label>
+          </div>
+        </fieldset>
+        <div class="form-error span2" role="alert" hidden></div>
+        <div class="actions span2">
+          <button type="submit" class="primary">Bericht herunterladen</button>
+        </div>
+      </form>
+      <div class="freigabe-bereich">
+        <h3>Jahresfreigabe</h3>
+        <p class="muted small">Der Verwalter prüft den Jahresbericht und gibt ihn frei. Die App archiviert dann eine
+          unveränderliche Kopie (PDF und Excel) mit Prüfsumme. Ändert sich danach etwas im Jahr, wird das angezeigt.
+          <span id="aufbewahrung-hinweis"></span></p>
+        <div id="freigabe-liste" class="muted small">Wird geladen …</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h1>Messungen</h1>
+        <div class="toolbar">
+          <select id="filter-maschine"><option value="">Alle Maschinen</option></select>
+          <label class="inline">von <input type="date" id="filter-von"></label>
+          <label class="inline">bis <input type="date" id="filter-bis"></label>
+          <label class="inline" data-nur-berichte><input type="checkbox" id="filter-storniert"> Stornierte</label>
+          <button class="ghost" id="btn-export">CSV</button>
+          <button class="primary" id="btn-excel">Excel-Bericht</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="tabelle-messungen">
+          <thead>
+            <tr>
+              <th>Datum</th><th>Maschine</th><th>Fachkraft</th><th>Grund</th>
+              <th class="num">Gemessen</th><th class="num">Konz. %</th><th class="num">Nitrit</th>
+              <th class="num">pH</th><th class="num">Härte</th><th>Optik</th><th>Zusatz</th><th>Maßnahme</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty" id="verlauf-leer" hidden>Noch keine Messungen vorhanden.</p>
+    </div>
+  </section>
+
+  <!-- ============ Admin ============ -->
+  <section id="view-admin" class="view" hidden>
+    <nav class="subtabs" id="admin-menue" aria-label="Admin-Bereich">
+      <button data-gruppe="stammdaten" aria-selected="true">Stammdaten</button>
+      <button data-gruppe="personen">Personen</button>
+      <button data-gruppe="protokoll">Protokoll</button>
+      <button data-gruppe="einstellungen">Einstellungen</button>
+    </nav>
+    <!-- Untermenüs: data-admin = anzuzeigende Bereiche, data-abschnitt = Teil des Einstellungsformulars -->
+    <nav class="subtabs untermenue" id="admin-untermenue" aria-label="Untermenü">
+      <button data-gruppe="stammdaten" data-admin="maschinen" aria-selected="true">Maschinen</button>
+      <button data-gruppe="stammdaten" data-admin="kss">Kühlschmierstoffe</button>
+      <button data-gruppe="stammdaten" data-admin="messmittel">Messmittel</button>
+      <button data-gruppe="personen" data-admin="personen">Personen</button>
+      <button data-gruppe="protokoll" data-admin="protokoll">Protokoll</button>
+      <button data-gruppe="einstellungen" data-admin="einstellungen" data-abschnitt="allgemein">Allgemein</button>
+      <button data-gruppe="einstellungen" data-admin="einstellungen" data-abschnitt="pruefung">Prüfung &amp; Erinnerung</button>
+      <button data-gruppe="einstellungen" data-admin="einstellungen" data-abschnitt="mail">E-Mail-Versand</button>
+      <button data-gruppe="einstellungen" data-admin="einstellungen import" data-abschnitt="sicherung">Datensicherung &amp; Import</button>
+      <button data-gruppe="einstellungen" data-admin="etiketten">QR-Etiketten</button>
+      <button data-gruppe="einstellungen" data-admin="bemerkungen">Standardbemerkungen</button>
+    </nav>
+
+    <div class="admin-pane card" data-pane="maschinen">
+      <div class="card-head"><h1>Maschinen</h1><button class="primary" data-new="maschinen">+ Maschine</button></div>
+      <div class="table-wrap"><table class="data"><thead><tr>
+        <th>Arbeitsplatz</th><th>Maschine</th><th>Hersteller</th><th>Zuständig</th><th class="num">Tank</th><th>KSS</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="admin-pane card" data-pane="messmittel" hidden>
+      <div class="card-head"><h1>Messmittel</h1><button class="primary" data-new="messmittel">+ Messmittel</button></div>
+      <p class="muted small">Refraktometer, pH-Geräte und Teststreifen (ISO 9001, 7.1.5). Mit Prüfintervall wird die
+        nächste Kalibrierung bzw. Prüfung fällig; bei Teststreifen das Haltbarkeitsdatum eintragen. Eine Messung mit
+        einem fälligen oder abgelaufenen Messmittel gilt als Abweichung.</p>
+      <div class="table-wrap"><table class="data"><thead><tr>
+        <th>Bezeichnung</th><th>Art</th><th>Nr.</th><th>Letzte Prüfung</th><th>Status</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="admin-pane card" data-pane="kss" hidden>
+      <div class="card-head"><h1>Kühlschmierstoffe</h1><button class="primary" data-new="kss">+ KSS</button></div>
+      <div class="table-wrap"><table class="data"><thead><tr>
+        <th>Logo</th><th>Name</th><th>Hersteller</th><th class="num">Refraktometerwert</th><th>Sollwerte</th><th>Datenblätter</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+
+      <div class="card-head abschnitt"><h2>Zusätze</h2><button class="primary" data-new="zusaetze">+ Zusatz</button></div>
+      <p class="muted small">Zusätze wie Wasser-Aufhärter, Biozid oder Entschäumer. Bei jeder Messung lässt sich angeben,
+        ob und wie viel davon zugegeben wurde.</p>
+      <div class="table-wrap"><table class="data" data-liste="zusaetze"><thead><tr>
+        <th>Name</th><th>Hersteller</th><th>Einheit</th><th>Beschreibung</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="admin-pane card" data-pane="personen" hidden>
+      <div class="card-head"><h1>Personen</h1>
+        <div class="toolbar"><button class="ghost" id="btn-unterweisung">+ Unterweisung</button>
+          <button class="primary" data-new="personen">+ Person</button></div></div>
+      <p class="muted small">Fachkräfte und ihre Anmeldung an einer Stelle. Mit Benutzername kann sich die Person
+        anmelden (Passwort legt sie bei der ersten Anmeldung selbst fest); ohne Benutzername ist sie nur als Fachkraft
+        auswählbar. Die E-Mail gilt auch für „Passwort vergessen“.</p>
+      <div class="table-wrap"><table class="data"><thead><tr>
+        <th>Name</th><th>Handynummer</th><th>E-Mail</th><th>Benutzername</th><th>Rolle</th><th>Status</th>
+        <th>Zwei-Faktor</th><th>Letzte Anmeldung</th><th>Unterweisung</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="admin-pane card" data-pane="etiketten" hidden>
+      <h1>QR-Etiketten</h1>
+      <p class="muted small">Der QR-Code öffnet in der App „Neue Messung“ mit bereits ausgewählter Maschine
+        (nach Anmeldung). Jedes Etikett wird eine eigene Druckseite in der eingestellten Größe – im
+        Druckdialog den Etikettendrucker wählen oder „Als PDF speichern“.</p>
+      <form id="form-etiketten" class="grid" novalidate>
+        <label>Breite (mm) <input name="breite" inputmode="decimal" value="130"></label>
+        <label>Höhe (mm) <input name="hoehe" inputmode="decimal" value="30"></label>
+        <label>Rand (mm) <small>(rundum frei lassen, falls der Drucker abschneidet)</small>
+          <input name="rand" inputmode="decimal" value="3"></label>
+        <label>Anzahl je Maschine <input name="anzahl" inputmode="numeric" value="1"></label>
+        <label class="check etikett-option"><input type="checkbox" name="logo" checked> Firmenlogo auf das Etikett</label>
+        <fieldset class="span2">
+          <legend>Maschinen
+            <label class="check alle-haken">Alle <input type="checkbox" id="etiketten-alle"></label></legend>
+          <div class="etiketten-maschinen" id="etiketten-maschinen"></div>
+        </fieldset>
+      </form>
+      <h2>Vorschau</h2>
+      <div class="etiketten-vorschau" id="etiketten-vorschau"></div>
+      <div class="actions">
+        <button type="button" class="primary" id="btn-etiketten-drucken">Etiketten drucken</button>
+      </div>
+    </div>
+
+    <div class="admin-pane card" data-pane="bemerkungen" hidden>
+      <h1>Standardbemerkungen</h1>
+      <form id="form-bemerkungen" class="grid" novalidate>
+        <label class="span2">Eine Bemerkung pro Zeile <small>(Reihenfolge wie in der Auswahlliste bei „Neue Messung“)</small>
+          <textarea name="bemerkungen" rows="10"></textarea></label>
+        <div class="form-error span2" role="alert" hidden></div>
+        <div class="actions span2">
+          <button type="submit" class="primary">Speichern</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="admin-pane card" data-pane="protokoll" hidden>
+      <div class="card-head"><h1>Änderungsprotokoll</h1>
+        <div class="toolbar"><input type="search" id="protokoll-suche" placeholder="Suchen …" aria-label="Protokoll durchsuchen"></div>
+      </div>
+      <p class="muted small">Wer hat wann was angelegt, geändert oder storniert. Einträge lassen sich nicht ändern oder
+        löschen. Angezeigt werden die letzten 1000 Einträge; vollständig ist das Protokoll in der Datensicherung.</p>
+      <div class="table-wrap"><table class="data" id="tabelle-protokoll"><thead><tr>
+        <th>Zeit</th><th>Benutzer</th><th>Aktion</th><th>Bezug</th><th>Details</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="admin-pane card" data-pane="einstellungen" hidden>
+      <h1 id="einstellungen-titel">Einstellungen</h1>
+      <form id="form-einstellungen" class="grid" novalidate>
+       <div class="span2 grid einst-teil" data-abschnitt="allgemein">
+        <label>Firmenname <input name="firma_name" placeholder="z. B. Muster GmbH"></label>
+        <div class="logo-feld">
+          <span class="logo-label">Firmenlogo <small>(PNG/JPG, oben rechts im Excel-Bericht)</small></span>
+          <div class="logo-zeile">
+            <img id="firmenlogo-vorschau" alt="Firmenlogo" hidden>
+            <span class="muted" id="firmenlogo-leer">Kein Logo</span>
+            <label class="button ghost small file">Hochladen …
+              <input type="file" accept="image/png,image/jpeg" data-logo-upload="firma" hidden></label>
+            <button type="button" class="ghost small" id="btn-firmenlogo-weg" hidden>Entfernen</button>
+          </div>
+        </div>
+        <label class="span2">Anschrift <small>(Fußzeile im Excel-Bericht)</small>
+          <textarea name="firma_anschrift" rows="3" placeholder="Straße Nr.&#10;PLZ Ort"></textarea></label>
+        <label class="span2">Verwalter der Dokumente <small>(E-Mail, mehrere mit Komma trennen)</small>
+          <input name="bericht_empfaenger" placeholder="name@firma.de"></label>
+        <p class="span2 muted small">Nach jeder Messung geht die Jahreshistorie der gemessenen Maschine als Excel an den
+          Verwalter. Fachkräfte lassen sich bei Bedarf im Versand-Dialog nach dem Speichern auswählen.</p>
+        <label class="span2">Empfänger für Fehlermeldungen und Verbesserungsvorschläge
+          <small>(Benutzermenü → „Fehler melden / Vorschlag“)</small>
+          <input name="feedback_empfaenger" placeholder="z. B. it@firma.de"></label>
+       </div>
+       <div class="span2 grid einst-teil" data-abschnitt="pruefung" hidden>
+        <label>Prüfintervall <small>(Tage ohne Messung, danach „überfällig“)</small>
+          <input name="pruef_intervall" type="number" min="1" max="90" inputmode="numeric"></label>
+        <div class="feld-paar">
+          <label>Erinnerungsmail
+            <select name="erinnerung_wochentag">
+              <option value="">aus</option>
+              <option value="0">montags</option><option value="1">dienstags</option>
+              <option value="2">mittwochs</option><option value="3">donnerstags</option>
+              <option value="4">freitags</option><option value="5">samstags</option><option value="6">sonntags</option>
+            </select></label>
+          <label>Uhrzeit <input name="erinnerung_zeit" type="time"></label>
+        </div>
+        <label>Unterweisung alle <small>(Monate, GefStoffV: mindestens jährlich)</small>
+          <input name="unterweisung_intervall" type="number" min="1" max="36" inputmode="numeric"></label>
+        <label>Aufbewahrung der Aufzeichnungen <small>(Jahre nach Jahresende)</small>
+          <input name="aufbewahrung_jahre" type="number" min="1" max="50" inputmode="numeric"></label>
+        <p class="span2 muted small">Der Verwalter bekommt eine Übersicht über überfällige Maschinen, offene
+          Abweichungen, fällige Messmittel und Unterweisungen – nur, wenn es etwas zu tun gibt. Messungen werden nie
+          automatisch gelöscht; die Aufbewahrungsfrist steht bei der Jahresfreigabe.</p>
+       </div>
+       <div class="span2 grid einst-teil" data-abschnitt="mail" hidden>
+        <p class="span2 muted small" id="mail-hinweis"></p>
+        <label>Mailserver (SMTP) <small>(leer = Werte aus der .env)</small>
+          <input name="smtp_host" placeholder="smtp.strato.de" autocomplete="off" spellcheck="false"></label>
+        <div class="feld-paar">
+          <label>Port <input name="smtp_port" type="number" min="1" max="65535" inputmode="numeric" placeholder="587"></label>
+          <label>Verschlüsselung
+            <select name="smtp_tls">
+              <option value="starttls">STARTTLS (Port 587)</option>
+              <option value="ssl">SSL/TLS (Port 465)</option>
+              <option value="none">keine</option>
+            </select></label>
+        </div>
+        <label>Benutzer <small>(meist die Mailadresse)</small>
+          <input name="smtp_user" autocomplete="off" spellcheck="false"></label>
+        <label>Passwort <small id="smtp-pw-hinweis">(wird verschlüsselt gespeichert)</small>
+          <input name="smtp_passwort" type="password" autocomplete="new-password"></label>
+        <label class="span2">Absender <small>(leer = Benutzer; auch „KSS-App &lt;app@…&gt;“ möglich)</small>
+          <input name="smtp_absender" autocomplete="off" spellcheck="false"></label>
+        <div class="span2 actions-links">
+          <button type="button" class="ghost small" id="btn-mail-test">Verbindung testen</button>
+        </div>
+        <p class="span2 muted small">„Testmail senden“ prüft den ganzen Versand: Der Verwalter bekommt den
+          Jahresbericht aller Maschinen als Excel und PDF.</p>
+       </div>
+       <div class="span2 grid einst-teil" data-abschnitt="sicherung" hidden>
+        <h2 class="span2 einst-abschnitt">Tägliches Backup</h2>
+        <label class="span2">Backup-Ziel <small>(Ordner im Container, z. B. ein eingebundenes Netzlaufwerk)</small>
+          <input name="backup_ziel" placeholder="/mnt/kss-backup" autocomplete="off" spellcheck="false"></label>
+        <label>Uhrzeit <small>(leer = kein automatisches Backup)</small>
+          <input name="backup_zeit" type="time"></label>
+        <label>Aufbewahren <small>(Tage)</small>
+          <input name="backup_tage" type="number" min="1" max="3650" inputmode="numeric"></label>
+        <div class="span2 backup-status" id="backup-status"></div>
+       </div>
+        <div class="form-error span2" role="alert" hidden></div>
+        <div class="actions span2">
+          <button type="submit" class="primary">Speichern</button>
+          <span class="actions-gruppe" data-abschnitt="mail" hidden>
+            <button type="button" class="ghost" id="btn-bericht-test" title="Schickt den Jahresbericht aller Maschinen an den Verwalter – zum Prüfen des Mailversands">Testmail senden</button></span>
+          <span class="actions-gruppe" data-abschnitt="pruefung" hidden>
+            <button type="button" class="ghost" id="btn-erinnerung">Erinnerung jetzt senden</button></span>
+          <span class="actions-gruppe" data-abschnitt="sicherung" hidden>
+            <button type="button" class="ghost" id="btn-backup-jetzt">Backup jetzt erstellen</button>
+            <button type="button" class="ghost" id="btn-backup-einrichten" hidden>Als Backup-Ziel einrichten</button></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="admin-pane" data-pane="import" hidden>
+      <div class="card">
+        <h2>Alte Daten importieren</h2>
+        <p>CSV-Datei (z.&nbsp;B. aus Excel „Speichern unter → CSV“) mit einer Kopfzeile. Erkannt werden diese Spalten,
+          die Reihenfolge ist egal:</p>
+        <ul class="cols">
+          <li><b>Datum</b> <small>Pflicht, TT.MM.JJJJ</small></li>
+          <li><b>Arbeitsplatz</b> oder <b>Maschine</b> <small>Pflicht, muss im Admin angelegt sein</small></li>
+          <li><b>Konzentration gemessen</b> <small>Pflicht, Refraktometer-Ablesewert</small></li>
+          <li><b>Fachkraft</b>, <b>Grund</b>, <b>Nitrit</b>, <b>pH</b>, <b>Wasserhärte</b>, <b>Optik</b>, <b>Refraktometerwert</b>, <b>Bemerkung</b></li>
+        </ul>
+        <p class="muted">Fehlt der Refraktometerwert, wird der des KSS der Maschine verwendet. Fehlt der Grund, wird
+          „Wöchentliche Routinemessung“ eingetragen.</p>
+        <div class="actions">
+          <a class="ghost button" href="vorlage-import.csv" download>Vorlage herunterladen</a>
+          <label class="button primary file">CSV-Datei wählen …
+            <input type="file" id="import-datei" accept=".csv,text/csv,text/plain" hidden>
+          </label>
+        </div>
+        <div id="import-ergebnis" class="import-result" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>Export</h2>
+        <p>Alle Stammdaten, Messungen, Maßnahmen und das Protokoll als JSON-Datei herunterladen.</p>
+        <div class="actions"><a class="ghost button" href="/api/backup.json">Sicherung herunterladen</a></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<!-- ============ Dialoge ============ -->
+<dialog id="dlg-pw">
+  <form method="dialog" id="form-pw" novalidate>
+    <h2 id="pw-titel">Passwort ändern</h2>
+    <p class="muted small" id="pw-pflicht-hinweis" hidden>Dein Passwort wurde von einem Administrator zurückgesetzt.
+      Bitte gib das Einmal-Passwort ein und vergib ein neues Passwort.</p>
+    <div class="grid">
+      <label><span id="pw-alt-label">Bisheriges Passwort</span> <input name="alt" type="password" autocomplete="current-password" required></label>
+      <label>Neues Passwort <small>(mind. 10 Zeichen)</small>
+        <input name="passwort" type="password" autocomplete="new-password" required></label>
+      <label>Neues Passwort wiederholen <input name="passwort2" type="password" autocomplete="new-password" required></label>
+    </div>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Speichern</button>
+      <button type="button" class="ghost" data-close id="pw-abbrechen">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-2fa" aria-labelledby="zf-titel">
+  <div>
+    <h2 id="zf-titel">Zwei-Faktor-Anmeldung</h2>
+    <p class="muted small" id="zf-pflicht" hidden>Als Admin oder Meister siehst du alle Daten. Deshalb ist die
+      Zwei-Faktor-Anmeldung für dich Pflicht. Bitte richte sie jetzt ein.</p>
+
+    <div id="zf-status" hidden>
+      <p id="zf-status-text"></p>
+      <form id="form-2fa-aus" class="grid" novalidate hidden>
+        <label>Zum Ausschalten Passwort eingeben <input name="passwort" type="password" autocomplete="current-password"></label>
+        <div class="actions"><button type="submit" class="ghost">Ausschalten</button></div>
+      </form>
+      <div class="actions"><button type="button" class="primary" id="btn-2fa-starten" hidden>Jetzt einrichten</button></div>
+    </div>
+
+    <div id="zf-einrichten" hidden>
+      <ol class="zf-schritte">
+        <li>Authenticator-App auf dem Handy öffnen (z. B. Microsoft oder Google Authenticator, 2FAS).</li>
+        <li>Neues Konto hinzufügen und diesen QR-Code scannen:</li>
+      </ol>
+      <div class="zf-qr" id="zf-qr"></div>
+      <p class="muted small">Ohne Kamera: Schlüssel von Hand eingeben <code id="zf-geheimnis"></code></p>
+      <form id="form-2fa-bestaetigen" class="grid" novalidate>
+        <label>3. Den angezeigten 6-stelligen Code eingeben
+          <input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+        <div class="form-error" role="alert" hidden></div>
+        <div class="actions"><button type="submit" class="primary">Bestätigen</button></div>
+      </form>
+    </div>
+
+    <div id="zf-notfall" hidden>
+      <p><b>Eingerichtet.</b> Bewahre diese Notfall-Codes sicher auf (ausdrucken oder notieren). Jeder funktioniert
+        einmal, falls das Handy fehlt. Sie werden nur jetzt angezeigt.</p>
+      <pre class="zf-codes" id="zf-codes"></pre>
+      <div class="actions"><button type="button" class="ghost" id="btn-2fa-codes-kopieren">Kopieren</button></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ghost" id="zf-schliessen">Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-feedback" aria-labelledby="fb-titel">
+  <form id="form-feedback" novalidate>
+    <h2 id="fb-titel">Fehler melden / Vorschlag</h2>
+    <div class="segmented fb-art">
+      <label><input type="radio" name="art" value="fehler" checked><span>Fehler melden</span></label>
+      <label><input type="radio" name="art" value="wunsch"><span>Verbesserungsvorschlag</span></label>
+    </div>
+    <div class="grid">
+      <label>Kurzer Titel <input name="titel" maxlength="120" required placeholder="z. B. Excel-Bericht ohne Logo"></label>
+      <label>Beschreibung
+        <textarea name="text" rows="6" required
+          placeholder="Was ist passiert bzw. was wünschst du dir? Bei Fehlern: Was hast du gemacht, was hast du erwartet?"></textarea></label>
+      <label class="check"><input type="checkbox" name="technik" checked>
+        Technische Angaben mitsenden (App-Version, Gerät/Browser, geöffnete Ansicht)</label>
+    </div>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Senden</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-einmal">
+  <div>
+    <h2>Passwort zurückgesetzt</h2>
+    <p>Einmal-Passwort für <b id="einmal-name"></b>:</p>
+    <p class="einmal-passwort" id="einmal-passwort"></p>
+    <p class="muted small">Bitte persönlich weitergeben. Es wird nur jetzt angezeigt. Bei der nächsten Anmeldung muss
+      damit ein neues Passwort vergeben werden. Alle bisherigen Anmeldungen dieser Person sind beendet.</p>
+    <div class="actions">
+      <button class="primary" id="btn-einmal-kopieren">Kopieren</button>
+      <button class="ghost" data-close>Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-edit">
+  <form method="dialog" id="form-edit">
+    <h2 id="edit-titel"></h2>
+    <div class="grid" id="edit-felder"></div>
+    <div class="form-error" id="edit-fehler" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary" value="save">Speichern</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-bemerkungen" aria-labelledby="bemerkungen-titel">
+  <form method="dialog" id="form-bemerkung-auswahl">
+    <h2 id="bemerkungen-titel">Standardbemerkungen</h2>
+    <div class="auswahl-liste" id="bemerkungen-liste"></div>
+    <div class="actions">
+      <button type="submit" class="primary">Übernehmen</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-massnahme" aria-labelledby="massnahme-titel">
+  <form id="form-massnahme" novalidate>
+    <h2 id="massnahme-titel">Maßnahme bei Abweichung</h2>
+    <p class="small" id="massnahme-kopf"></p>
+    <ul id="massnahme-warnungen"></ul>
+    <div id="massnahme-verlauf" hidden></div>
+    <fieldset>
+      <legend>Was wurde getan?</legend>
+      <div class="auswahl-liste" id="massnahme-auswahl"></div>
+    </fieldset>
+    <label>Weitere Angaben / Begründung
+      <textarea name="text" rows="2" placeholder="z. B. 5 l Konzentrat nachgegeben, Ursache: Leckage am Schlauch"></textarea></label>
+    <p class="muted small">Ob die Maßnahme gewirkt hat, prüft die App automatisch mit der nächsten Messung an dieser Maschine.</p>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Maßnahme speichern</button>
+      <button type="button" class="ghost" data-close>Später erfassen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-mm-pruefung" aria-labelledby="mm-titel">
+  <form id="form-mm-pruefung" novalidate>
+    <h2 id="mm-titel">Prüfung erfassen</h2>
+    <p class="small" id="mm-info"></p>
+    <div class="grid">
+      <label>Datum <input type="date" name="datum" required></label>
+      <label>Art der Prüfung <select name="art"></select></label>
+      <label>Ergebnis <select name="ergebnis"></select></label>
+      <label>Bemerkung <input name="bemerkung" placeholder="z. B. Nullpunkt mit dest. Wasser 0,0 °Brix"></label>
+    </div>
+    <div id="mm-verlauf"></div>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Prüfung speichern</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-unterweisung" aria-labelledby="uw-titel">
+  <form id="form-unterweisung" novalidate>
+    <h2 id="uw-titel">Unterweisung erfassen</h2>
+    <div class="grid">
+      <label>Datum <input type="date" name="datum" required></label>
+      <label>Unterwiesen von <input name="unterwiesen_von" placeholder="z. B. M. Muster"></label>
+      <label class="span2">Thema <input name="thema" required></label>
+    </div>
+    <fieldset>
+      <legend>Teilnehmer <label class="check inline"><input type="checkbox" id="uw-alle"> alle</label></legend>
+      <div class="auswahl-liste" id="uw-personen"></div>
+    </fieldset>
+    <p class="muted small">Die unterschriebene Teilnehmerliste bitte weiterhin aufbewahren – die App hält Datum,
+      Thema und Teilnehmer fest und erinnert an die nächste Unterweisung.</p>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Unterweisung speichern</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-freigabe" aria-labelledby="fg-titel">
+  <form id="form-freigabe" novalidate>
+    <h2 id="fg-titel">Jahresbericht freigeben</h2>
+    <div id="fg-info"></div>
+    <label>Kommentar <small>(optional)</small>
+      <textarea name="kommentar" rows="2" placeholder="z. B. geprüft, offene Abweichung CNC-17012 in Klärung"></textarea></label>
+    <label class="check"><input type="checkbox" name="geprueft"> Ich habe den Jahresbericht geprüft und gebe ihn frei.</label>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Freigeben und archivieren</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-auslassen" aria-labelledby="auslassen-titel">
+  <form id="form-auslassen" novalidate>
+    <h2 id="auslassen-titel">Maschine auslassen</h2>
+    <p class="small" id="auslassen-info"></p>
+    <div class="segmented" id="auslassen-vorschlaege">
+      <label><input type="radio" name="vorschlag" value="Maschine steht / außer Betrieb"><span>Maschine steht</span></label>
+      <label><input type="radio" name="vorschlag" value="Maschine in Reparatur / Wartung"><span>Reparatur / Wartung</span></label>
+      <label><input type="radio" name="vorschlag" value="Kein Zugang (Fertigung läuft)"><span>Kein Zugang</span></label>
+      <label><input type="radio" name="vorschlag" value="Diese Woche bereits gemessen"><span>Schon gemessen</span></label>
+    </div>
+    <label>Grund *
+      <input name="grund" required placeholder="z. B. Maschine steht wegen Umbau"></label>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Auslassen</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-storno" aria-labelledby="storno-titel">
+  <form id="form-storno" novalidate>
+    <h2 id="storno-titel">Messung stornieren</h2>
+    <p class="small" id="storno-info"></p>
+    <p class="muted small">Die Messung wird nicht gelöscht: Sie bleibt mit Grund, Zeit und Name im Protokoll erhalten
+      (Nachweispflicht) und erscheint nicht mehr in Berichten. Falls nötig, danach die richtige Messung neu erfassen.</p>
+    <label>Grund *
+      <textarea name="grund" rows="2" required placeholder="z. B. falsche Maschine gewählt, wird neu erfasst"></textarea></label>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="actions">
+      <button type="submit" class="primary">Stornieren</button>
+      <button type="button" class="ghost" data-close>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-senden">
+  <div class="send">
+    <h2>Messung versenden</h2>
+    <div id="senden-status"></div>
+    <pre id="senden-text"></pre>
+    <fieldset>
+      <legend>Empfänger</legend>
+      <div id="senden-empfaenger" class="recipients"></div>
+    </fieldset>
+    <p class="muted small">„Bericht als PDF mailen“ schickt die Jahreshistorie der Maschine als PDF direkt an die
+      angehakten Fachkräfte.</p>
+    <div class="actions">
+      <button class="primary" id="btn-bericht-pdf">Bericht als PDF mailen</button>
+      <button class="ghost" id="btn-mail">Text per Mail-Programm</button>
+      <button class="ghost" id="btn-copy">Text kopieren</button>
+      <button class="ghost" data-close>Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-datenblaetter">
+  <div>
+    <h2 id="datenblaetter-titel">Datenblätter</h2>
+    <ul class="datenblaetter" id="datenblaetter-liste"></ul>
+    <label class="button primary file">PDF hochladen
+      <input type="file" accept="application/pdf,.pdf" id="datenblatt-upload" multiple hidden></label>
+    <p class="muted small">PDF, maximal 20 MB je Datei. Mehrere Dateien gleichzeitig möglich
+      (z. B. Sicherheitsdatenblatt und technisches Merkblatt).</p>
+    <div class="actions">
+      <button class="ghost" data-close>Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="etiketten-druck" aria-hidden="true"></div>
+<style id="etiketten-seite"></style>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="app.js?v=__VERSION__"></script>
+</body>
+</html>

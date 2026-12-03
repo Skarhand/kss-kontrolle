@@ -1,0 +1,29 @@
+services:
+  kss-app:
+    build: .
+    image: kss-app:latest
+    container_name: kss-app
+    restart: unless-stopped
+    # SMTP-Zugangsdaten (optional, nicht ins Repo) – Vorlage: .env.example. Der Mailserver lässt sich auch in der
+    # App unter Admin → Einstellungen → E-Mail-Versand eintragen.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Europe/Berlin
+      # Öffentliche Adresse, z. B. https://kss.example.de (für Links in Mails, z. B. „Passwort vergessen“)
+      PUBLIC_URL: ""
+      # Erster Administrator; legt sein Passwort bei der ersten Anmeldung selbst fest
+      ADMIN_USER: "admin"
+    # Container läuft als UID/GID 1000; ./data und ./backup müssen 1000:1000 gehören
+    user: "1000:1000"
+    volumes:
+      - ./data:/data
+      # Ziel des täglichen Backups (in der App unter Einstellungen → Datensicherung frei wählbar, Standard
+      # /mnt/kss-backup). Für ein Netzlaufwerk statt ./backup dessen Mountpunkt eintragen.
+      - ./backup:/mnt/kss-backup
+    ports:
+      - "8080:8080"
+
+# Eigene Werte (Adresse, Admin, Ports, Netzlaufwerk) am besten in eine docker-compose.override.yml schreiben,
+# die Docker Compose automatisch dazulädt und die nicht im Repository landet.
