@@ -1,7 +1,7 @@
 services:
   kss-app:
-    build: .
-    image: kss-app:latest
+    # Fertiges Image von GitHub (amd64 und arm64). Selbst bauen: "build: ." in die docker-compose.override.yml
+    image: ghcr.io/skarhand/kss-kontrolle:latest
     container_name: kss-app
     restart: unless-stopped
     # SMTP-Zugangsdaten (optional, nicht ins Repo) – Vorlage: .env.example. Der Mailserver lässt sich auch in der

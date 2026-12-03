@@ -5,10 +5,16 @@ Reverse-Proxy mit HTTPS davor (z. B. Caddy, Traefik, nginx, Pangolin).
 
 ## 1. Einrichten
 
+Das Image `ghcr.io/skarhand/kss-kontrolle` (amd64 und arm64) baut GitHub bei jeder neuen Version. Gebraucht wird
+nur die `docker-compose.yml`:
+
 ```bash
-git clone <Repository-URL> kss-app && cd kss-app
+mkdir kss-app && cd kss-app
+curl -O https://raw.githubusercontent.com/Skarhand/kss-kontrolle/main/docker-compose.yml
 mkdir -p data backup && sudo chown 1000:1000 data backup   # der Container läuft als UID/GID 1000
 ```
+
+Wer lieber selbst baut: Repository klonen und in der `docker-compose.override.yml` `build: .` eintragen.
 
 Eigene Werte in eine `docker-compose.override.yml` schreiben (wird automatisch dazugeladen, ist in `.gitignore`):
 
@@ -26,7 +32,7 @@ services:
 Starten:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
 ## 2. Erste Anmeldung
@@ -63,8 +69,10 @@ Kennungsdatei an, ohne die nicht gesichert wird). Wiederherstellen: siehe README
 ## 5. Update
 
 ```bash
-git pull && docker compose up -d --build
+docker compose pull && docker compose up -d
 ```
+
+Bestimmte Version statt `latest`: in der Override-Datei `image: ghcr.io/skarhand/kss-kontrolle:1.31` (oder `:1.31.4`).
 
 Datenbankänderungen werden beim Start automatisch nachgezogen. Vorher ein Backup („Backup jetzt erstellen“).
 

@@ -21,11 +21,14 @@ openpyxl für Excel, LibreOffice für PDF, Docker.
 
 ## Starten
 
-Mit Docker (empfohlen, enthält LibreOffice für die PDF-Berichte): siehe [DEPLOY.md](DEPLOY.md).
+Mit Docker (empfohlen, enthält LibreOffice für die PDF-Berichte): siehe [DEPLOY.md](DEPLOY.md). Ein fertiges Image
+für amd64 und arm64 liegt unter `ghcr.io/skarhand/kss-kontrolle` – es reicht die `docker-compose.yml`:
 
 ```bash
+mkdir kss-app && cd kss-app
+curl -O https://raw.githubusercontent.com/Skarhand/kss-kontrolle/main/docker-compose.yml
 mkdir -p data backup && sudo chown 1000:1000 data backup
-docker compose up -d --build
+docker compose up -d
 ```
 
 Danach <http://localhost:8080> öffnen und als `admin` anmelden (Passwortfeld leer lassen, dann wird das Passwort
@@ -63,6 +66,10 @@ Auf dem iPhone muss man sich in der installierten App einmal neu anmelden (iOS t
 Die Versionsnummer steht in der Datei `VERSION`, wird auf der Anmeldeseite und im Benutzermenü angezeigt und von
 `/api/health` zurückgegeben. Bei jeder neuen Version dort hochzählen: Das leert den Offline-Cache der installierten
 Apps, und sie laden die neue Oberfläche automatisch.
+
+Docker-Image veröffentlichen: Commit mit neuer `VERSION` pushen, dann den passenden Tag, z. B.
+`git tag v1.31.4 && git push origin v1.31.4`. GitHub Actions baut daraus `ghcr.io/skarhand/kss-kontrolle:1.31.4`,
+`:1.31` und `:latest`.
 
 | Version | Änderungen                                                                                                                             |
 |---------|----------------------------------------------------------------------------------------------------------------------------------------|
