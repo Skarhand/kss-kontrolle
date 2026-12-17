@@ -70,4 +70,14 @@ print('scale',sc,'total',unary_union([frohe,weih]).bounds)
 for i,p in enumerate(getattr(weih,'geoms',[weih])): print('weih part',i,'area',round(p.area),'overlap w FROHE',round(p.intersection(frohe).area,1))
 for i,p in enumerate(frohe.geoms): print('FROHE letter',i,'overlap w weih',round(p.intersection(weih).area,1))
 print('min stroke weih ok @0.6:', weih.buffer(-0.6).area/weih.area)
+
+# Standflaeche: Grundlinie des F; O-Ueberhang abschneiden, Weihnachten darf nicht tiefer
+from shapely.geometry import box
+base=frohe.geoms[0].bounds[1]
+frohe=A.translate(frohe,0,-base); weih=A.translate(weih,0,-base)
+frohe=frohe.intersection(box(-1e3,0,1e3,1e3))
+weih=A.translate(weih,0,-weih.bounds[1]+0.0)   # W setzt genau auf der Standflaeche auf
+print('min y FROHE',round(frohe.bounds[1],3),'min y Weih',round(weih.bounds[1],3))
+for i,p in enumerate(getattr(weih,'geoms',[weih])): print('weih part',i,'overlap w FROHE',round(p.intersection(frohe).area,1))
+for i,p in enumerate(frohe.geoms): print('FROHE letter',i,'overlap',round(p.intersection(weih).area,1),'bottom width',round(p.intersection(box(-1e3,0,1e3,0.3)).area/0.3,1))
 import pickle; pickle.dump((frohe,weih),open('/tmp/claude-0/s/715748493971/scratchpad/work/geo.pkl','wb'))
